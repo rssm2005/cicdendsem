@@ -1,0 +1,31 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15
+    container_name: tms-postgres
+    environment:
+      POSTGRES_DB: tmsdb
+      POSTGRES_USER: tms
+      POSTGRES_PASSWORD: tms123
+    ports:
+      - "5432:5432"
+    volumes:
+      - tmsdb_data:/var/lib/postgresql/data
+
+  tms-backend:
+    build: .
+    container_name: tms-backend
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/tmsdb
+      SPRING_DATASOURCE_USERNAME: tms
+      SPRING_DATASOURCE_PASSWORD: tms123
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.PostgreSQLDialect
+    depends_on:
+      - db
+
+volumes:
+  tmsdb_data:
